@@ -9,53 +9,83 @@ const players = [
   {
     name: "Player One",
     image: "images/player-placeholder.png",
-    activePoints: 950
+    activePoints: 950,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
   },
   {
     name: "Player Two",
     image: "images/player-placeholder.png",
-    activePoints: 875
+    activePoints: 875,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
   },
   {
     name: "Player Three",
     image: "images/player-placeholder.png",
-    activePoints: 820
+    activePoints: 820,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
   },
   {
     name: "Player Four",
     image: "images/player-placeholder.png",
-    activePoints: 760
+    activePoints: 760,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
   },
   {
     name: "Player Five",
     image: "images/player-placeholder.png",
-    activePoints: 720
+    activePoints: 720,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
   },
   {
     name: "Player Six",
     image: "images/player-placeholder.png",
-    activePoints: 690
+    activePoints: 690,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
   },
   {
     name: "Player Seven",
     image: "images/player-placeholder.png",
-    activePoints: 640
+    activePoints: 640,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
   },
   {
     name: "Player Eight",
     image: "images/player-placeholder.png",
-    activePoints: 590
+    activePoints: 590,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
   },
   {
     name: "Player Nine",
     image: "images/player-placeholder.png",
-    activePoints: 540
+    activePoints: 540,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
   },
   {
     name: "Player Ten",
     image: "images/player-placeholder.png",
-    activePoints: 500
-  }
+    activePoints: 500,
+    UCLevel: 1,
+    Waves: 2,
+    role: "Member"
+  },
 ];
 
 function displayGuild() {
@@ -66,28 +96,38 @@ function displayGuild() {
 }
 
 function displayPlayers() {
-    const playerGrid = document.getElementById("player-grid");
+  const playerGrid = document.getElementById("player-grid");
 
-    players.forEach((player) => {
-        const playerCard = document.createElement("div");
-        playerCard.className = "player-card";
+  playerGrid.innerHTML = "";
 
-        playerCard.innerHTML = `
-            <img 
-                class="player-image"
-                src="${player.image}"
-                alt="${player.name}"
-            >
+  players.forEach((player) => {
+    const playerCard = document.createElement("div");
+    playerCard.className = "player-card";
 
-            <div>
-                <div class="player-name">${player.name}</div>
-                <div class="player-points">
-                Active Points: ${player.activePoints}
-                </div>
-            </div>
-        `;
+    playerCard.innerHTML = `
+      <img
+        class="player-image"
+        src="${player.image}"
+        alt="${player.name}"
+      >
 
-        playerGrid.appendChild(playerCard);
+      <div>
+        <div class="player-name">${player.name}</div>
+        <div class="player-points">
+          Active Points: ${player.activePoints}
+        </div>
+      </div>
+
+      <div class="player-role">
+        ${player.role}
+      </div>
+
+      <span class="player-level">
+        Uninon Campaign Progress ${player.UCLevel}
+      </span>
+    `;
+
+    playerGrid.appendChild(playerCard);
   });
 }
 

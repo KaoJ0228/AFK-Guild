@@ -66,24 +66,51 @@ body {
 }
 
 .player-grid {
-  min-height: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   overflow-y: auto;
   padding-right: 6px;
 }
 
 .player-card {
+  background: rgba(255, 255, 255, 0.60);
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 46px;
+  border-radius: 12px;
+}
+
+.player-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.player-name {
+  font-weight: bold;
+  color: #37474f;
+}
+
+.player-role {
+  color: #607d8b;
+  font-size: 13px;
+}
+
+.player-points {
+  color: #78909c;
+  font-size: 12px;
+}
+
+.player-level {
+  margin-left: auto;
   padding: 6px 10px;
-  border: 1px solid #dce3e8;
-  border-radius: 9px;
-  background: #fafbfc;
+  border-radius: 12px;
+  background: #dbeafe;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
 }
 
 .guild-image {
@@ -820,5 +847,105 @@ body {
 
   .event-objectives-page {
     padding: 20px 16px;
+  }
+}
+
+
+/*============Member===========*/
+
+.members-page {
+  min-height: calc(100vh - 70px);
+  padding: 32px;
+}
+
+.members-container {
+  width: 100%;
+  min-height: calc(100vh - 134px);
+  padding: 30px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(4px);
+}
+
+.members-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  max-height: calc(100vh - 250px);
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.member-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 75px;
+  padding: 12px;
+  border: 1px solid #dce3e8;
+  border-radius: 12px;
+  background: rgba(250, 251, 252, 0.9);
+}
+
+.member-image {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #b0bec5;
+}
+
+.member-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.member-name {
+  color: #37474f;
+  font-weight: bold;
+}
+
+.member-role {
+  color: #607d8b;
+  font-size: 13px;
+}
+
+.member-points {
+  color: #78909c;
+  font-size: 12px;
+}
+
+.member-level {
+  margin-left: auto;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: #dbeafe;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+@media (max-width: 1000px) {
+  .members-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .members-page {
+    padding: 16px;
+  }
+
+  .members-container {
+    padding: 20px;
+  }
+
+  .members-grid {
+    grid-template-columns: 1fr;
   }
 }
