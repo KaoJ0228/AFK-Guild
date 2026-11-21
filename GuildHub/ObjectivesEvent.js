@@ -7,18 +7,26 @@ const eventData = {
     game: "3/4",
     round: "3/5",
 
-    otherGuilds: [
+    guilds: [
+      {
+        name: "Your Guild",
+        icon: "images/guild-placeholder.png",
+        basePoints: 120
+      },
       {
         name: "Enemy Guild 1",
-        icon: "images/guild-placeholder.png"
+        icon: "images/guild-placeholder.png",
+        basePoints: 100
       },
       {
         name: "Enemy Guild 2",
-        icon: "images/guild-placeholder.png"
+        icon: "images/guild-placeholder.png",
+        basePoints: 85
       },
       {
         name: "Enemy Guild 3",
-        icon: "images/guild-placeholder.png"
+        icon: "images/guild-placeholder.png",
+        basePoints: 70
       }
     ],
 
@@ -131,24 +139,6 @@ const eventData = {
   }
 };
 
-function displayContributions(contributions) {
-  const contributionList = document.getElementById("contribution-list");
-
-  contributionList.innerHTML = "";
-
-  contributions.forEach((player) => {
-    const playerRow = document.createElement("div");
-    playerRow.className = "contribution-row";
-
-    playerRow.innerHTML = `
-      <span class="contributor-name">${player.name}</span>
-      <strong>${player.points} pts</strong>
-    `;
-
-    contributionList.appendChild(playerRow);
-  });
-}
-
 function displayClashfronts(event) {
   const leftTitle = document.getElementById("left-panel-title");
   const leftContent = document.getElementById("left-content");
@@ -157,6 +147,12 @@ function displayClashfronts(event) {
   const middleContent = document.getElementById("middle-content");
 
   const rightTitle = document.getElementById("right-panel-title");
+
+  const eventLayout = document.getElementById("event-layout");
+  const middlePanel = document.getElementById("middle-panel");
+
+  middlePanel.style.display = "block";
+  eventLayout.classList.remove("guild-duel-layout");
 
   leftTitle.textContent = "Map Layout";
   middleTitle.textContent = "Game Information";
@@ -171,39 +167,128 @@ function displayClashfronts(event) {
   `;
 
   middleContent.innerHTML = `
-    <div class="game-round-block">
-      <div class="game-info-row">
-        <span>Game</span>
-        <strong>${event.game}</strong>
-      </div>
-
-      <div class="game-info-row">
-        <span>Round</span>
-        <strong>${event.round}</strong>
-      </div>
+    <div class="game-selector">
+      <h2>Game</h2>
+      <div id="game-buttons" class="selection-buttons"></div>
     </div>
 
-    <div class="guild-list-block">
-      <h2>Other Guilds</h2>
-      <div id="guild-list"></div>
+    <div class="round-selector">
+      <h2>Round</h2>
+      <div id="round-buttons" class="selection-buttons"></div>
+    </div>
+
+    <div class="tally-section">
+      <h2>Current Tally</h2>
+      <div id="tally-board" class="tally-board"></div>
     </div>
   `;
 
-  const guildList = document.getElementById("guild-list");
+  const gameButtons = document.getElementById("game-buttons");
+  const roundButtons = document.getElementById("round-buttons");
 
-  event.otherGuilds.forEach((guild) => {
-    const guildRow = document.createElement("div");
-    guildRow.className = "other-guild-row";
+  let selectedGame = 1;
+  let selectedRound = 1;
 
-    guildRow.innerHTML = `
-      <img src="${guild.icon}" alt="${guild.name}">
-      <span>${guild.name}</span>
-    `;
+  for (let game = 1; game <= 4; game++) {
+    const button = document.createElement("button");
+    button.className = "selection-button";
 
-    guildList.appendChild(guildRow);
-  });
+    if (game === selectedGame) {
+      button.classList.add("selected");
+    }
+
+    button.textContent = `Game ${game}`;
+
+    button.addEventListener("click", () => {
+      selectedGame = game;
+
+      updateSelectedButton(
+        gameButtons,
+        selectedGame,
+        "Game"
+      );
+
+      displayTallyBoard(event, selectedGame, selectedRound);
+    });
+
+    gameButtons.appendChild(button);
+  }
+
+  for (let round = 1; round <= 5; round++) {
+    const button = document.createElement("button");
+    button.className = "selection-button";
+
+    if (round === selectedRound) {
+      button.classList.add("selected");
+    }
+
+    button.textContent = `Round ${round}`;
+
+    button.addEventListener("click", () => {
+      selectedRound = round;
+
+      updateSelectedButton(
+        roundButtons,
+        selectedRound,
+        "Round"
+      );
+
+      displayTallyBoard(event, selectedGame, selectedRound);
+    });
+
+    roundButtons.appendChild(button);
+  }
+
+  displayTallyBoard(event, selectedGame, selectedRound);
 
   displayContributions(event.contributions);
+}
+
+function updateSelectedButton(container, selectedNumber, type) {
+  const buttons = container.querySelectorAll(".selection-button");
+
+  buttons.forEach((button) => {
+    const buttonNumber = Number(
+      button.textContent.replace(type, "").trim()
+    );
+
+    button.classList.toggle(
+      "selected",
+      buttonNumber === selectedNumber
+    );
+  });
+}
+
+function displayTallyBoard(event, game, round) {
+  const tallyBoard = document.getElementById("tally-board");
+
+  tallyBoard.innerHTML = "";
+
+  event.guilds.forEach((guild, index) => {
+    const points =
+      guild.basePoints +
+      (game * 10) +
+      (round * 5) +
+      (index * 3);
+
+    const tallyBlock = document.createElement("div");
+    tallyBlock.className = "tally-block";
+
+    tallyBlock.innerHTML = `
+      <img
+        class="tally-guild-icon"
+        src="${guild.icon}"
+        alt="${guild.name}"
+      >
+
+      <div class="tally-guild-info">
+        <span>${guild.name}</span>
+        <strong>${points} pts</strong>
+      </div>
+    `;
+
+    tallyBoard.appendChild(tallyBlock);
+  });
 }
 
 function displayBattleDrills(event) {
@@ -284,17 +369,19 @@ function displayContributions(contributions) {
 }
 
 function displayGuildDuel(event) {
+  const eventLayout = document.getElementById("event-layout");
+  const middlePanel = document.getElementById("middle-panel");
+
+  middlePanel.style.display = "none";
+  eventLayout.classList.add("guild-duel-layout");
+
   const leftTitle = document.getElementById("left-panel-title");
   const leftContent = document.getElementById("left-content");
-
-  const middleTitle = document.getElementById("middle-panel-title");
-  const middleContent = document.getElementById("middle-content");
 
   const rightTitle = document.getElementById("right-panel-title");
   const rightContent = document.getElementById("right-content");
 
   leftTitle.textContent = "Mission List";
-  middleTitle.textContent = "Mode Detail";
   rightTitle.textContent = "Last Recap";
 
   leftContent.innerHTML = "";
@@ -325,12 +412,6 @@ function displayGuildDuel(event) {
 
     leftContent.appendChild(missionCard);
   });
-
-  middleContent.innerHTML = `
-    <div class="empty-placeholder">
-      Mode details will be added here later.
-    </div>
-  `;
 
   rightContent.innerHTML = `
     <div class="recap-resource">

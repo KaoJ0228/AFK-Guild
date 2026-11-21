@@ -677,21 +677,87 @@ body {
   border-bottom: none;
 }
 
-.other-guild-row {
+.game-selector,
+.round-selector {
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(241, 245, 249, 0.9);
+}
+
+.game-selector h2,
+.round-selector h2,
+.tally-section h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.selection-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.selection-button {
+  padding: 9px 13px;
+  border: 1px solid #b0bec5;
+  border-radius: 8px;
+  background: white;
+  color: #37474f;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.selection-button:hover,
+.selection-button.selected {
+  border-color: #1976d2;
+  background: #1976d2;
+  color: white;
+}
+
+.tally-section {
+  margin-top: 10px;
+}
+
+.tally-board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tally-block {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
-  padding: 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.8);
+  padding: 12px;
+  border: 1px solid #dce3e8;
+  border-radius: 10px;
+  background: rgba(250, 251, 252, 0.9);
 }
 
-.other-guild-row img {
-  width: 40px;
-  height: 40px;
+.tally-guild-icon {
+  width: 42px;
+  height: 42px;
   object-fit: cover;
   border-radius: 50%;
+}
+
+.tally-guild-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+}
+
+.tally-guild-info span {
+  color: #37474f;
+  font-weight: bold;
+}
+
+.tally-guild-info strong {
+  color: #1976d2;
+  white-space: nowrap;
 }
 
 /* Battle Drills */
@@ -768,6 +834,14 @@ body {
   margin-top: 8px;
   color: #607d8b;
   font-size: 13px;
+}
+
+.guild-duel-layout {
+  grid-template-columns: repeat(2, minmax(300px, 520px));
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 /* Contributions and recap */
