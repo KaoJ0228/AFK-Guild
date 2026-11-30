@@ -1,0 +1,831 @@
+let objectives = [];
+let editingObjectiveId = null;
+
+const eventData = {
+  clashfronts: {
+    name: "Clashfronts",
+    duration: "11/1 ~ 11/4",
+    mapImage: "images/clashfronts-map.png",
+
+    game: "3/4",
+    round: "3/5",
+
+    otherGuilds: [
+      {
+        name: "Enemy Guild 1",
+        icon: "images/guild-placeholder.png"
+      },
+      {
+        name: "Enemy Guild 2",
+        icon: "images/guild-placeholder.png"
+      },
+      {
+        name: "Enemy Guild 3",
+        icon: "images/guild-placeholder.png"
+      }
+    ],
+
+    contributions: [
+      {
+        name: "Player 1",
+        points: 950
+      },
+      {
+        name: "Player 2",
+        points: 875
+      },
+      {
+        name: "Player 3",
+        points: 820
+      },
+      {
+        name: "Player 4",
+        points: 760
+      }
+    ]
+  },
+
+  "battle-drills": {
+    name: "Battle Drills",
+    duration: "11/9 ~ 11/10",
+    mapImage: "images/battle-drills-map.png",
+
+    bosses: [
+      {
+        name: "BOSS1",
+        currentHealth: 7500,
+        maxHealth: 10000
+      },
+      {
+        name: "BOSS2",
+        currentHealth: 4200,
+        maxHealth: 12000
+      },
+      {
+        name: "BOSS3",
+        currentHealth: 1500,
+        maxHealth: 15000
+      }
+    ],
+
+    contributions: [
+      {
+        name: "Player 1",
+        points: 950
+      },
+      {
+        name: "Player 2",
+        points: 875
+      },
+      {
+        name: "Player 3",
+        points: 820
+      },
+      {
+        name: "Player 4",
+        points: 760
+      }
+    ]
+  },
+
+  "guild-duel": {
+    name: "Guild Duel",
+    duration: "11/5 ~ 11/8"
+  }
+};
+
+function displayContributions(contributions) {
+  const contributionList = document.getElementById("contribution-list");
+
+  contributionList.innerHTML = "";
+
+  contributions.forEach((player) => {
+    const playerRow = document.createElement("div");
+    playerRow.className = "contribution-row";
+
+    playerRow.innerHTML = `
+      <span class="contributor-name">${player.name}</span>
+      <strong>${player.points} pts</strong>
+    `;
+
+    contributionList.appendChild(playerRow);
+  });
+}
+
+async function displayClashfronts(event) {
+  const eventLayout = document.getElementById("event-layout");
+  const middlePanel = document.getElementById("middle-panel");
+
+  middlePanel.style.display = "";
+  eventLayout.classList.remove("guild-duel-layout");
+
+  const matchupData = await loadClashfrontMatchups(4);
+  const participationData = await loadParticipation(4);
+
+  const leftTitle = document.getElementById("left-panel-title");
+  const leftContent = document.getElementById("left-content");
+
+  const middleTitle = document.getElementById("middle-panel-title");
+  const middleContent = document.getElementById("middle-content");
+
+  const rightTitle = document.getElementById("right-panel-title");
+
+  leftTitle.textContent = "Map Layout";
+  middleTitle.textContent = "Game Information";
+  rightTitle.textContent = "Contribution";
+
+  leftContent.innerHTML = `
+    <img
+      class="map-image"
+      src="/static/images/clashfronts-map.png"
+      alt="${event.name} map"
+    >
+  `;
+
+  const guildTotal = matchupData.reduce(
+    (total, matchup) => total + Number(matchup.guildScore || 0),
+    0
+  );
+
+  const opponentTotal = matchupData.reduce(
+    (total, matchup) => total + Number(matchup.opponentScore || 0),
+    0
+  );
+
+  middleContent.innerHTML = `
+    <div class="clashfront-controls">
+
+      <div class="clashfront-selector-group">
+        <h3>Game</h3>
+
+        <div class="selector-buttons">
+          <button class="selector-button">1</button>
+          <button class="selector-button">2</button>
+          <button class="selector-button active">3</button>
+          <button class="selector-button">4</button>
+        </div>
+      </div>
+
+      <div class="clashfront-selector-group">
+        <h3>Round</h3>
+
+        <div class="selector-buttons">
+          <button class="selector-button">1</button>
+          <button class="selector-button">2</button>
+          <button class="selector-button active">3</button>
+          <button class="selector-button">4</button>
+          <button class="selector-button">5</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="clashfront-tally">
+      <h3>Current Tally</h3>
+
+      <div class="tally-row">
+        <div>
+          <span class="tally-label">Crab Nation</span>
+          <span class="tally-score">
+            ${guildTotal.toLocaleString()}
+          </span>
+        </div>
+
+        <span class="tally-vs">VS</span>
+
+        <div>
+          <span class="tally-label">Opponents</span>
+          <span class="tally-score">
+            ${opponentTotal.toLocaleString()}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="guild-list-block">
+      <h2>Other Guilds</h2>
+      <div id="guild-list"></div>
+    </div>
+  `;
+
+  const guildList = document.getElementById("guild-list");
+
+  matchupData.forEach((guild) => {
+    const guildRow = document.createElement("div");
+    guildRow.className = "other-guild-row";
+
+    guildRow.innerHTML = `
+      <img
+        src="/static/images/guild-placeholder.png"
+        alt="${guild.opponent}"
+      >
+
+      <div>
+        <span>${guild.opponent}</span>
+
+        <small>
+          Crab Nation ${guild.guildScore}
+          - ${guild.opponentScore}
+          ${guild.status}
+        </small>
+      </div>
+    `;
+
+    guildList.appendChild(guildRow);
+  });
+
+  const contributionData = participationData.map((player) => ({
+    name: player.member,
+    points: player.contribution
+  }));
+
+  displayContributions(contributionData);
+}
+
+async function displayBattleDrills(event) {
+  const eventLayout = document.getElementById("event-layout");
+  const middlePanel = document.getElementById("middle-panel");
+
+  middlePanel.style.display = "";
+  eventLayout.classList.remove("guild-duel-layout");
+
+  const drillData = await loadBattleDrills(5);
+  const participationData = await loadParticipation(5);
+
+  const leftTitle = document.getElementById("left-panel-title");
+  const leftContent = document.getElementById("left-content");
+
+  const middleTitle = document.getElementById("middle-panel-title");
+  const middleContent = document.getElementById("middle-content");
+
+  const rightTitle = document.getElementById("right-panel-title");
+
+  leftTitle.textContent = "Map Layout";
+  middleTitle.textContent = "Bosses";
+  rightTitle.textContent = "Contribution";
+
+  leftContent.innerHTML = `
+    <img
+      class="map-image"
+      src="${event.mapImage}"
+      alt="${event.name} map"
+    >
+  `;
+
+  middleContent.innerHTML = `
+    <div id="boss-list" class="boss-list"></div>
+  `;
+
+  const bossList = document.getElementById("boss-list");
+
+  drillData.forEach((boss) => {
+    const healthPercentage =
+      (boss.current / boss.target) * 100;
+
+    const bossCard = document.createElement("div");
+    bossCard.className = "boss-card";
+
+    bossCard.innerHTML = `
+      <div class="boss-header">
+        <strong>${boss.name}</strong>
+        <span>
+          ${Number(boss.current).toLocaleString()} /
+          ${Number(boss.target).toLocaleString()}
+        </span>
+      </div>
+
+      <div class="boss-health-bar">
+        <div
+          class="boss-health-fill"
+          style="width: ${healthPercentage}%">
+        </div>
+      </div>
+
+      <p>${Math.round(healthPercentage)}% remaining</p>
+    `;
+
+    bossList.appendChild(bossCard);
+  });
+
+  const contributionData = participationData.map((player) => ({
+    name: player.member,
+    points: player.contribution
+  }));
+
+  displayContributions(contributionData);
+}
+
+function displayContributions(contributions) {
+  const rightContent = document.getElementById("right-content");
+
+  rightContent.innerHTML = "";
+
+  contributions.forEach((player) => {
+    const playerRow = document.createElement("div");
+    playerRow.className = "contribution-row";
+
+    playerRow.innerHTML = `
+      <span class="contributor-name">${player.name}</span>
+      <strong>${player.points} pts</strong>
+    `;
+
+    rightContent.appendChild(playerRow);
+  });
+}
+
+async function displayGuildDuel(event) {
+  const eventLayout = document.getElementById("event-layout");
+  const middlePanel = document.getElementById("middle-panel");
+
+  middlePanel.style.display = "none";
+  eventLayout.classList.add("guild-duel-layout");
+
+  const crestData = await loadCrests(3);
+  const phaseData = await loadPhases(3);
+  const teamData = await loadTeams(3);
+  const targetData = await loadTargets(3);
+  const resultData = await loadResults(3);
+
+
+
+  const leftTitle = document.getElementById("left-panel-title");
+  const leftContent = document.getElementById("left-content");
+
+  const rightTitle = document.getElementById("right-panel-title");
+  const rightContent = document.getElementById("right-content");
+
+  leftTitle.textContent = "Mission List";
+  rightTitle.textContent = "Last Recap";
+
+  leftContent.innerHTML = "";
+
+  const guildDuelObjectives = objectives.filter(
+    (objective) => objective.eventType === "Guild Duel"
+  );
+
+  if (guildDuelObjectives.length === 0) {
+    leftContent.innerHTML = `
+      <p>No Guild Duel objectives found.</p>
+    `;
+  } else {
+    for (const objective of guildDuelObjectives) {
+      const memberProgress =
+        await loadObjectiveProgress(objective.id);
+      const missionCard = document.createElement("div");
+      missionCard.className = "mission-card";
+
+      missionCard.innerHTML = `
+        <h3>${objective.title}</h3>
+
+        <p>${objective.description || "No description available."}</p>
+
+        <div class="mission-progress-bar">
+          <div
+            class="mission-progress-fill"
+            style="width: ${objective.progress}%">
+          </div>
+        </div>
+
+        <span class="mission-progress-text">
+          ${Number(objective.current).toLocaleString()} /
+          ${Number(objective.target).toLocaleString()}
+          · ${objective.progress}%
+        </span>
+
+        <div class="objective-actions">
+          <button
+            class="event-action-button edit-event-button"
+            onclick="editObjective(${objective.id})">
+            Edit
+          </button>
+
+          <button
+            class="event-action-button delete-event-button"
+            onclick="deleteObjective(${objective.id})">
+            Delete
+          </button>
+        </div>
+      `;
+
+      leftContent.appendChild(missionCard);
+    };
+  }
+
+
+  
+
+  const totalCrests = crestData.reduce(
+    (total, member) => total + Number(member.balance || 0),
+    0
+  );
+
+  rightContent.innerHTML = `
+    <div class="recap-resource">
+      <span>Total Crests</span>
+      <strong>${totalCrests.toLocaleString()} Crests</strong>
+    </div>
+
+    <h3 class="recap-heading">Contribution</h3>
+
+    <div id="duel-contribution-list"></div>
+
+    <h3 class="recap-heading">Teams</h3>
+
+    <div class="mission-card">
+      ${teamData.length > 0
+        ? teamData.map((team) => `
+            <p>${team.name} · ${team.status}</p>
+          `).join("")
+        : "<p>No teams found.</p>"
+      }
+    </div>
+
+    <h3 class="recap-heading">Targets</h3>
+
+    <div class="mission-card">
+      ${targetData.length > 0
+        ? targetData.map((target) => `
+            <p>${target.name} · ${target.status}</p>
+          `).join("")
+        : "<p>No targets found.</p>"
+      }
+    </div>
+
+    <h3 class="recap-heading">Results</h3>
+
+    <div class="mission-card">
+      ${resultData.length > 0
+        ? resultData.map((result) => `
+            <p>
+              ${result.member} ·
+              ${Number(result.damage).toLocaleString()} damage ·
+              ${Number(result.score).toLocaleString()} score
+            </p>
+          `).join("")
+        : "<p>No results found.</p>"
+      }
+    </div>
+  `;
+
+  const contributionList =
+    document.getElementById("duel-contribution-list");
+
+  crestData.forEach((player) => {
+    const contributionRow = document.createElement("div");
+    contributionRow.className = "contribution-row";
+
+    contributionRow.innerHTML = `
+      <span>${player.member}</span>
+      <strong>${Number(player.balance).toLocaleString()} Crests</strong>
+    `;
+
+    contributionList.appendChild(contributionRow);
+  });
+}
+
+async function displayEventPage() {
+  const parameters = new URLSearchParams(window.location.search);
+  const eventId = parameters.get("event");
+  const createObjectiveButton =
+    document.getElementById("create-objective-button");
+
+  if (eventId === "guild-duel") {
+    createObjectiveButton.style.display = "inline-block";
+  } else {
+    createObjectiveButton.style.display = "none";
+  }
+
+
+  const selectedEvent = eventData[eventId];
+
+  if (!selectedEvent) {
+    document.getElementById("event-title").textContent =
+      "Event Not Found";
+
+    return;
+  }
+
+  document.getElementById("event-title").textContent =
+    selectedEvent.name;
+
+  document.getElementById("event-duration").textContent =
+    selectedEvent.duration;
+
+  if (eventId === "clashfronts") {
+    await displayClashfronts(selectedEvent);
+  }
+
+  if (eventId === "battle-drills") {
+    await displayBattleDrills(selectedEvent);
+  }
+
+  if (eventId === "guild-duel") {
+    await displayGuildDuel(selectedEvent);
+  }
+}
+
+async function loadObjectives() {
+  try {
+    const response = await fetch("/api/objectives");
+
+    if (!response.ok) {
+      throw new Error("Could not load objectives");
+    }
+
+    objectives = await response.json();
+
+    console.log("Objectives loaded:", objectives);
+
+  } catch (error) {
+    console.error("Error loading objectives:", error);
+  }
+}
+
+async function loadObjectiveProgress(objectiveId) {
+  try {
+    const response = await fetch(
+      `/api/objectives/${objectiveId}/progress`
+    );
+
+    if (!response.ok) {
+      throw new Error("Could not load objective progress");
+    }
+
+    return await response.json();
+
+  } catch (error) {
+    console.error("Error loading objective progress:", error);
+    return [];
+  }
+}
+
+async function loadCrests(eventId) {
+  try {
+    const response = await fetch(`/api/events/${eventId}/crests`);
+
+    if (!response.ok) {
+      throw new Error("Could not load crests");
+    }
+
+    return await response.json();
+
+  } catch (error) {
+    console.error("Error loading crests:", error);
+    return [];
+  }
+}
+
+async function loadPhases(eventId) {
+  try {
+    const response = await fetch(`/api/events/${eventId}/phases`);
+
+    if (!response.ok) {
+      throw new Error("Could not load phases");
+    }
+
+    return await response.json();
+
+  } catch (error) {
+    console.error("Error loading phases:", error);
+    return [];
+  }
+}
+
+async function loadTeams(eventId) {
+  try {
+    const response = await fetch(`/api/events/${eventId}/teams`);
+    if (!response.ok) throw new Error("Could not load teams");
+    return await response.json();
+  } catch (error) {
+    console.error("Error loading teams:", error);
+    return [];
+  }
+}
+
+async function loadTargets(eventId) {
+  try {
+    const response = await fetch(`/api/events/${eventId}/targets`);
+    if (!response.ok) throw new Error("Could not load targets");
+    return await response.json();
+  } catch (error) {
+    console.error("Error loading targets:", error);
+    return [];
+  }
+}
+
+async function loadResults(eventId) {
+  try {
+    const response = await fetch(`/api/events/${eventId}/results`);
+    if (!response.ok) throw new Error("Could not load results");
+    return await response.json();
+  } catch (error) {
+    console.error("Error loading results:", error);
+    return [];
+  }
+}
+
+async function loadClashfrontMatchups(eventId) {
+  try {
+    const response = await fetch(
+      `/api/events/${eventId}/clashfront-matchups`
+    );
+
+    if (!response.ok) {
+      throw new Error("Could not load Clashfront matchups");
+    }
+
+    return await response.json();
+
+  } catch (error) {
+    console.error("Error loading Clashfront matchups:", error);
+    return [];
+  }
+}
+
+async function loadParticipation(eventId) {
+  try {
+    const response = await fetch(`/api/events/${eventId}/participation`);
+
+    if (!response.ok) {
+      throw new Error("Could not load participation");
+    }
+
+    return await response.json();
+
+  } catch (error) {
+    console.error("Error loading participation:", error);
+    return [];
+  }
+}
+
+async function loadBattleDrills(eventId) {
+  try {
+    const response = await fetch(
+      `/api/events/${eventId}/battle-drills`
+    );
+
+    if (!response.ok) {
+      throw new Error("Could not load Battle Drills");
+    }
+
+    return await response.json();
+
+  } catch (error) {
+    console.error("Error loading Battle Drills:", error);
+    return [];
+  }
+}
+
+function editObjective(objectiveId) {
+  const objective = objectives.find(
+    (item) => Number(item.id) === Number(objectiveId)
+  );
+
+  if (!objective) {
+    return;
+  }
+
+  editingObjectiveId = objectiveId;
+
+  document.getElementById("objective-modal-title").textContent =
+    "Edit Objective";
+
+  document.getElementById("objective-name").value =
+    objective.title;
+
+  document.getElementById("objective-description").value =
+    objective.description || "";
+
+  document.getElementById("objective-target").value =
+    objective.target;
+
+  document.getElementById("objective-current").value =
+    objective.current;
+
+  document.getElementById("objective-status").value =
+    objective.status;
+
+  document
+    .getElementById("objective-modal")
+    .classList.add("open");
+}
+
+async function deleteObjective(objectiveId) {
+  const confirmed = confirm(
+    "Are you sure you want to delete this objective?"
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `/api/objectives/${objectiveId}`,
+      {
+        method: "DELETE"
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      alert(result.error || "Could not delete objective");
+      return;
+    }
+
+    await loadObjectives();
+    displayEventPage();
+
+  } catch (error) {
+    console.error("Error deleting objective:", error);
+    alert("Could not delete objective.");
+  }
+}
+
+function openObjectiveModal() {
+  editingObjectiveId = null;
+
+  document.getElementById("objective-modal-title").textContent =
+    "Create Objective";
+
+  document.getElementById("objective-name").value = "";
+  document.getElementById("objective-description").value = "";
+  document.getElementById("objective-target").value = "";
+  document.getElementById("objective-current").value = 0;
+  document.getElementById("objective-status").value = "active";
+
+  document
+    .getElementById("objective-modal")
+    .classList.add("open");
+}
+
+function closeObjectiveModal() {
+  document
+    .getElementById("objective-modal")
+    .classList.remove("open");
+
+  editingObjectiveId = null;
+}
+
+document
+  .getElementById("objective-form")
+  .addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const objectiveData = {
+      eventId: 3,
+      title: document.getElementById("objective-name").value,
+      description:
+        document.getElementById("objective-description").value,
+      target: Number(
+        document.getElementById("objective-target").value
+      ),
+      current: Number(
+        document.getElementById("objective-current").value
+      ),
+      status:
+        document.getElementById("objective-status").value
+    };
+
+    const url = editingObjectiveId
+      ? `/api/objectives/${editingObjectiveId}`
+      : "/api/objectives";
+
+    const method = editingObjectiveId
+      ? "PUT"
+      : "POST";
+
+    try {
+      const response = await fetch(url, {
+        method: method,
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(objectiveData)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        alert(result.error || "Could not save objective.");
+        return;
+      }
+
+      closeObjectiveModal();
+
+      await loadObjectives();
+      await displayEventPage();
+
+    } catch (error) {
+      console.error("Error saving objective:", error);
+      alert("Could not save objective.");
+    }
+  });
+
+async function startPage() {
+  await loadObjectives();
+  await displayEventPage();
+}
+
+startPage();

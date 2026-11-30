@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guild Events</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <header class="top-bar">
+    <div class="logo">Guild Hub</div>
+
+    <nav class="nav-links">
+      <a href="/" class="nav-button">Dashboard</a>
+      <a href="/events" class="nav-button active">Events</a>
+      <a href="/objectives" class="nav-button">Objectives</a>
+      <a href="/members" class="nav-button">Members</a>
+      <a href="settings.html" class="nav-button">Settings</a>
+    </nav>
+  </header>
+
+  <main class="event-page">
+
+    <section class="calendar-section">
+      <div class="calendar-header">
+        <h1 id="calendar-month">November 2026</h1>
+        <div class="calendar-actions">
+          <button id="previous-month" class="month-button">&lt;</button>
+          <button id="today-button" class="today-button">Today</button>
+          <button id="next-month" class="month-button">&gt;</button>
+        </div>
+      </div>
+
+      <button class="event-action-button create-event-button" onclick="openCreateEvent()">
+        + Create Event
+      </button>
+
+
+      <div class="calendar-weekdays">
+        <div>Sun</div>
+        <div>Mon</div>
+        <div>Tue</div>
+        <div>Wed</div>
+        <div>Thu</div>
+        <div>Fri</div>
+        <div>Sat</div>
+      </div>
+
+      <div id="calendar-days" class="calendar-days"></div>
+
+      <div class="day-events">
+        <h2 id="selected-date-title">Events on this day</h2>
+        <div id="day-event-list"></div>
+      </div>
+    </section>
+
+    <section class="event-detail-section">
+      <h2>Event Details</h2>
+
+      <div id="event-details" class="event-details">
+        <p>Select an event to view its details.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="edit-event-modal" class="event-modal">
+    <div class="event-modal-content">
+
+      <div class="event-modal-header">
+        <h2>Edit Event</h2>
+        <button type="button" onclick="closeEditEvent()">×</button>
+      </div>
+
+      <form id="edit-event-form">
+
+        <label>Event Name</label>
+        <input id="edit-event-name" type="text" required>
+
+        <label>Mode</label>
+        <select id="edit-event-type">
+          <option value="Clashfronts">Clashfronts</option>
+          <option value="Guild Duel">Guild Duel</option>
+          <option value="Battle Drills">Battle Drills</option>
+        </select>
+
+        <label>Status</label>
+        <select id="edit-event-status">
+          <option value="upcoming">Upcoming</option>
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+        </select>
+
+        <label>Start Date</label>
+        <input id="edit-event-start" type="date" required>
+
+        <label>End Date</label>
+        <input id="edit-event-end" type="date" required>
+
+        <div class="event-modal-actions">
+          <button type="button" class="modal-cancel" onclick="closeEditEvent()">
+            Cancel
+          </button>
+
+          <button type="submit" class="modal-save">
+            Save Changes
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='Events.js') }}"></script>
+</body>
+
+</html>

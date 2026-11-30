@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guild Members</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+    <body>
+    <header class="top-bar">
+        <div class="logo">Guild Hub</div>
+
+        <nav class="nav-links">
+            <a href="/" class="nav-button">Dashboard</a>
+            <a href="/events" class="nav-button">Events</a>
+            <a href="/objectives" class="nav-button">Objectives</a>
+            <a href="/members" class="nav-button active">Members</a>
+            <a href="#" class="nav-button">Settings</a>
+        </nav>
+    </header>
+
+    <main class="members-page">
+        <section class="members-container">
+            <div class="members-header">
+                <div>
+                    <h1 class="section-title">Guild Members</h1>
+                    <p class="section-subtitle">
+                        View and manage all members of the guild.
+                    </p>
+                </div>
+
+                <button
+                    class="event-action-button create-event-button"
+                    onclick="openMemberModal()">
+                    + Add Member
+                </button>
+            </div>
+
+        <div id="members-grid" class="members-grid"></div>
+        </section>
+    </main>
+
+    <div id="member-modal" class="event-modal">
+        <div class="event-modal-content">
+
+            <div class="event-modal-header">
+                <h2 id="member-modal-title">Add Member</h2>
+
+                <button type="button" onclick="closeMemberModal()">
+                    ×
+                </button>
+            </div>
+
+            <form id="member-form">
+
+                <label>Username</label>
+                <input id="member-username" type="text" required>
+
+                <label>Display Name</label>
+                <input id="member-name" type="text" required>
+
+                <label>Server</label>
+                <input id="member-server" type="text">
+
+                <label>Role</label>
+                <select id="member-role">
+                    <option value="member">Member</option>
+                    <option value="officer">Officer</option>
+                    <option value="leader">Leader</option>
+                </select>
+
+                <label>Status</label>
+                <select id="member-status">
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+
+                <div class="event-modal-actions">
+                    <button
+                        type="button"
+                        class="modal-cancel"
+                        onclick="closeMemberModal()">
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="modal-save">
+                        Save Member
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='Members.js') }}"></script>
+</body>
+</html>

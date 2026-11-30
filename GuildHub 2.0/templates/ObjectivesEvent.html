@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Objectives</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <header class="top-bar">
+    <div class="logo">Guild Hub</div>
+
+    <nav class="nav-links">
+      <a href="/" class="nav-button">Dashboard</a>
+      <a href="/events" class="nav-button">Events</a>
+      <a href="/objectives" class="nav-button active">Objectives</a>
+      <a href="/members" class="nav-button">Members</a>
+      <a href="settings.html" class="nav-button">Settings</a>
+    </nav>
+  </header>
+    <main class="event-objectives-page">
+
+    <section class="event-summary">
+        <div class="event-summary-row">
+        <span class="event-label">Event Name</span>
+        <h1 id="event-title"></h1>
+        </div>
+
+        <div class="event-summary-row">
+        <span class="event-label">Duration</span>
+        <p id="event-duration"></p>
+        </div>
+        <button
+          id="create-objective-button"
+          class="event-action-button create-event-button"
+          onclick="openObjectiveModal()"
+          style="display: none;">
+          + Create Objective
+        </button>
+    </section>
+
+
+    <div id="event-layout" class="event-layout">
+
+    <section id="left-panel" class="event-panel">
+        <h2 id="left-panel-title"></h2>
+        <div id="left-content"></div>
+    </section>
+
+    <section id="middle-panel" class="event-panel">
+        <h2 id="middle-panel-title"></h2>
+        <div id="middle-content"></div>
+    </section>
+
+    <section id="right-panel" class="event-panel">
+        <h2 id="right-panel-title"></h2>
+        <div id="right-content"></div>
+    </section>
+
+    </div>
+
+    </main>
+
+  <div id="objective-modal" class="event-modal">
+    <div class="event-modal-content">
+
+      <div class="event-modal-header">
+        <h2 id="objective-modal-title">Create Objective</h2>
+
+        <button type="button" onclick="closeObjectiveModal()">
+          ×
+        </button>
+      </div>
+
+      <form id="objective-form">
+
+        <label>Objective Name</label>
+        <input
+          id="objective-name"
+          type="text"
+          required
+        >
+
+        <label>Description</label>
+        <textarea
+          id="objective-description"
+          rows="3">
+        </textarea>
+
+        <label>Target Value</label>
+        <input
+          id="objective-target"
+          type="number"
+          min="0"
+          required
+        >
+
+        <label>Current Value</label>
+        <input
+          id="objective-current"
+          type="number"
+          min="0"
+          value="0"
+          required
+        >
+
+        <label>Status</label>
+        <select id="objective-status">
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+        </select>
+
+        <div class="event-modal-actions">
+          <button
+            type="button"
+            class="modal-cancel"
+            onclick="closeObjectiveModal()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="modal-save">
+            Create Objective
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='ObjectivesEvent.js') }}"></script>
+</body>
+</html>
