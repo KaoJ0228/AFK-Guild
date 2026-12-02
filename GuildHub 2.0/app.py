@@ -27,6 +27,7 @@ def get_events():
         SELECT
             GuildEvents.event_id,
             GuildEvents.event_name,
+            GuildEvents.description,
             GuildEvents.start_date,
             GuildEvents.end_date,
             GuildEvents.status,
@@ -49,6 +50,7 @@ def get_events():
         GROUP BY
             GuildEvents.event_id,
             GuildEvents.event_name,
+            GuildEvents.description,
             GuildEvents.start_date,
             GuildEvents.end_date,
             GuildEvents.status,
@@ -74,7 +76,7 @@ def get_events():
             "phase": "Not Set",
             "location": "Not Set",
             "members": f"{row['joined_members']}/{row['total_members']}",
-            "description": "Event loaded from the GuildHub database.",
+            "description": row["description"],
             "objectives": [],
             "rewards": [],
             "rules": [],
@@ -103,15 +105,17 @@ def create_event():
             guild_id,
             mode_id,
             event_name,
+            description,
             start_date,
             end_date,
             status
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     """, (
         1,
         mode["mode_id"],
         data["name"],
+        data.get("description"),
         data["start"],
         data["end"],
         data["status"]
@@ -930,6 +934,7 @@ def update_event(event_id):
         SET
             mode_id = ?,
             event_name = ?,
+            description = ?,
             start_date = ?,
             end_date = ?,
             status = ?
@@ -937,6 +942,7 @@ def update_event(event_id):
     """, (
         mode["mode_id"],
         data["name"],
+        data.get("description", ""),
         data["start"],
         data["end"],
         data["status"],

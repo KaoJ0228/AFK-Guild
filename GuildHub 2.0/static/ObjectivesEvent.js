@@ -1,4 +1,6 @@
 let objectives = [];
+let allEvents = [];
+let selectedModeEventId = null;
 let editingObjectiveId = null;
 
 const eventData = {
@@ -119,8 +121,8 @@ async function displayClashfronts(event) {
   middlePanel.style.display = "";
   eventLayout.classList.remove("guild-duel-layout");
 
-  const matchupData = await loadClashfrontMatchups(4);
-  const participationData = await loadParticipation(4);
+  const matchupData = await loadClashfrontMatchups(selectedModeEventId);
+  const participationData = await loadParticipation(selectedModeEventId);
 
   const leftTitle = document.getElementById("left-panel-title");
   const leftContent = document.getElementById("left-content");
@@ -144,11 +146,6 @@ async function displayClashfronts(event) {
 
   const guildTotal = matchupData.reduce(
     (total, matchup) => total + Number(matchup.guildScore || 0),
-    0
-  );
-
-  const opponentTotal = matchupData.reduce(
-    (total, matchup) => total + Number(matchup.opponentScore || 0),
     0
   );
 
@@ -186,18 +183,7 @@ async function displayClashfronts(event) {
       <div class="tally-row">
         <div>
           <span class="tally-label">Crab Nation</span>
-          <span class="tally-score">
-            ${guildTotal.toLocaleString()}
-          </span>
-        </div>
-
-        <span class="tally-vs">VS</span>
-
-        <div>
-          <span class="tally-label">Opponents</span>
-          <span class="tally-score">
-            ${opponentTotal.toLocaleString()}
-          </span>
+          <strong class="tally-score">${guildTotal.toLocaleString()}</strong>
         </div>
       </div>
     </div>
@@ -249,8 +235,8 @@ async function displayBattleDrills(event) {
   middlePanel.style.display = "";
   eventLayout.classList.remove("guild-duel-layout");
 
-  const drillData = await loadBattleDrills(5);
-  const participationData = await loadParticipation(5);
+  const drillData = await loadBattleDrills(selectedModeEventId);
+  const participationData = await loadParticipation(selectedModeEventId);
 
   const leftTitle = document.getElementById("left-panel-title");
   const leftContent = document.getElementById("left-content");
@@ -340,11 +326,11 @@ async function displayGuildDuel(event) {
   middlePanel.style.display = "none";
   eventLayout.classList.add("guild-duel-layout");
 
-  const crestData = await loadCrests(3);
-  const phaseData = await loadPhases(3);
-  const teamData = await loadTeams(3);
-  const targetData = await loadTargets(3);
-  const resultData = await loadResults(3);
+  const crestData = await loadCrests(selectedModeEventId);
+  const phaseData = await loadPhases(selectedModeEventId);
+  const teamData = await loadTeams(selectedModeEventId);
+  const targetData = await loadTargets(selectedModeEventId);
+  const resultData = await loadResults(selectedModeEventId);
 
 
 
@@ -360,7 +346,7 @@ async function displayGuildDuel(event) {
   leftContent.innerHTML = "";
 
   const guildDuelObjectives = objectives.filter(
-    (objective) => objective.eventType === "Guild Duel"
+    (objective) => Number(objective.eventId) === Number(selectedModeEventId)
   );
 
   if (guildDuelObjectives.length === 0) {
@@ -484,45 +470,60 @@ async function displayGuildDuel(event) {
 }
 
 async function displayEventPage() {
-  const parameters = new URLSearchParams(window.location.search);
-  const eventId = parameters.get("event");
-  const createObjectiveButton =
-    document.getElementById("create-objective-button");
+  const parameters =
+    new URLSearchParams(window.location.search);
 
-  if (eventId === "guild-duel") {
-    createObjectiveButton.style.display = "inline-block";
-  } else {
-    createObjectiveButton.style.display = "none";
-  }
+  const modeKey = parameters.get("event");
 
-
-  const selectedEvent = eventData[eventId];
+  const selectedEvent = eventData[modeKey];
 
   if (!selectedEvent) {
     document.getElementById("event-title").textContent =
       "Event Not Found";
-
     return;
   }
 
+  let modeName = "";
+
+  if (modeKey === "clashfronts") {
+    modeName = "Clashfronts";
+  }
+
+  if (modeKey === "guild-duel") {
+    modeName = "Guild Duel";
+  }
+
+  if (modeKey === "battle-drills") {
+    modeName = "Battle Drills";
+  }
+
+  const databaseEvent = setupEventSelector(modeName);
+
   document.getElementById("event-title").textContent =
-    selectedEvent.name;
+    modeName;
+
+  if (!databaseEvent) {
+    document.getElementById("event-duration").textContent =
+      "No events available";
+    return;
+  }
 
   document.getElementById("event-duration").textContent =
-    selectedEvent.duration;
+    `${databaseEvent.start} ~ ${databaseEvent.end}`;
 
-  if (eventId === "clashfronts") {
+  if (modeKey === "clashfronts") {
     await displayClashfronts(selectedEvent);
   }
 
-  if (eventId === "battle-drills") {
+  if (modeKey === "battle-drills") {
     await displayBattleDrills(selectedEvent);
   }
 
-  if (eventId === "guild-duel") {
+  if (modeKey === "guild-duel") {
     await displayGuildDuel(selectedEvent);
   }
 }
+
 
 async function loadObjectives() {
   try {
@@ -828,4 +829,87 @@ async function startPage() {
   await displayEventPage();
 }
 
+async function loadAllEvents() {
+  try {
+    const response = await fetch("/api/events");
+
+    if (!response.ok) {
+      throw new Error("Could not load events");
+    }
+
+    allEvents = await response.json();
+
+  } catch (error) {
+    console.error("Error loading events:", error);
+    allEvents = [];
+  }
+}
+
+function setupEventSelector(modeName) {
+  const selector = document.getElementById("event-instance-select");
+
+  const modeEvents = allEvents.filter(
+    (event) => event.type === modeName
+  );
+
+  selector.innerHTML = "";
+
+  if (modeEvents.length === 0) {
+    selector.innerHTML = `
+      <option value="">No events available</option>
+    `;
+
+    selectedModeEventId = null;
+    return null;
+  }
+
+  modeEvents.forEach((event) => {
+    const option = document.createElement("option");
+
+    option.value = event.id;
+    option.textContent =
+      `${event.name} (${formatEventDate(event.start)} - ${formatEventDate(event.end)})`;
+
+    selector.appendChild(option);
+  });
+
+  if (
+    !selectedModeEventId ||
+    !modeEvents.some(
+      (event) =>
+        Number(event.id) === Number(selectedModeEventId)
+    )
+  ) {
+    selectedModeEventId = modeEvents[0].id;
+  }
+
+  selector.value = selectedModeEventId;
+
+  return modeEvents.find(
+    (event) =>
+      Number(event.id) === Number(selectedModeEventId)
+  );
+}
+
+document
+  .getElementById("event-instance-select")
+  .addEventListener("change", async function () {
+
+    selectedModeEventId = Number(this.value);
+
+    await displayEventPage();
+  });
+
+async function initializePage() {
+  await loadAllEvents();
+  await loadObjectives();
+  await displayEventPage();
+}
+
+function formatEventDate(date) {
+  const [year, month, day] = date.split("-");
+  return `${month}/${day}/${year}`;
+}
+
+initializePage();
 startPage();

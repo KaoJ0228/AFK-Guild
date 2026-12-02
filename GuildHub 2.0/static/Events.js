@@ -344,14 +344,6 @@ async function displayEventDetails(event) {
 
 
   const eventDetails = document.getElementById("event-details");
-  const eventPhases = await loadPhases(event.id);
-  const eventTargets = await loadTargets(event.id);
-  const eventTeams = await loadTeams(event.id);
-  const eventResults = await loadResults(event.id);
-  const eventRewards = await loadRewards(event.id);
-  const eventCrests = await loadCrests(event.id);
-
-
 
   const eventObjectives = objectives.filter(
     (objective) => Number(objective.eventId) === Number(event.id)
@@ -380,208 +372,54 @@ async function displayEventDetails(event) {
     `).join("")
     : `<p>No objectives for this event.</p>`;
 
-  const phaseHTML = eventPhases.length > 0
-    ? eventPhases.map((phase) => `
-        <div class="detail-row">
-          <span>${phase.name}</span>
-          <span>${phase.status}</span>
-        </div>
-      `).join("")
-    : `<p>No phases for this event.</p>`;
-
-  const targetHTML = eventTargets.length > 0
-    ? eventTargets.map((target) => `
-        <div class="detail-row">
-          <span>${target.name}</span>
-          <span>${target.status}</span>
-        </div>
-      `).join("")
-    : `<p>No targets for this event.</p>`;
-
-
-
-  const teamHTML = eventTeams.length > 0
-    ? eventTeams.map((team) => `
-      <div class="detail-block">
-        <strong>${team.name}</strong>
-
-        <div style="margin-top: 8px;">
-          <div class="detail-row">
-            <span>Status:</span>
-            <span>${team.status}</span>
-          </div>
-
-          ${team.heroes && team.heroes.length > 0
-        ? team.heroes.map((hero) => `
-                <div class="detail-row">
-                  <span>${hero.name}</span>
-                  <span>Position ${hero.position}</span>
-                </div>
-              `).join("")
-        : `<p>No heroes assigned.</p>`
-      }
-        </div>
-      </div>
-    `).join("")
-    : `<p>No teams for this event.</p>`;
-
-  const resultHTML = eventResults.length > 0
-    ? eventResults.map((result) => `
-      <div class="detail-block">
-        <strong>${result.member}</strong>
-
-        <div class="detail-row">
-          <span>Team</span>
-          <span>${result.team || "Not set"}</span>
-        </div>
-
-        <div class="detail-row">
-          <span>Target</span>
-          <span>${result.target || "Not set"}</span>
-        </div>
-
-        <div class="detail-row">
-          <span>Damage</span>
-          <span>${formatNumber(result.damage)}</span>
-        </div>
-
-        <div class="detail-row">
-          <span>Score</span>
-          <span>${formatNumber(result.score)}</span>
-        </div>
-
-        <div class="detail-row">
-          <span>Status</span>
-          <span>${result.resultStatus}</span>
-        </div>
-      </div>
-    `).join("")
-    : `<p>No results for this event.</p>`;
-
-
-
-  const rewardHTML = eventRewards.length > 0
-    ? eventRewards.map((reward) => `
-      <div class="detail-row">
-        <span>${reward.name}</span>
-        <span>${formatNumber(reward.value)} · ${reward.status}</span>
-      </div>
-    `).join("")
-    : `<p>No rewards for this event.</p>`;
-
-
-  const crestHTML = eventCrests.length > 0
-    ? eventCrests.map((member) => `
-      <div class="detail-row">
-        <span>${member.member}</span>
-        <span>${formatNumber(member.balance)} Crests</span>
-      </div>
-    `).join("")
-    : `<p>No Crest data for this event.</p>`;
-
-
-
-
-
-
   eventDetails.innerHTML = `
-        <h3>${event.name}</h3>
+    <h3>${event.name}</h3>
 
-        <span class="detail-status">${event.status}</span>
+    <span class="detail-status">${event.status}</span>
 
-        <div style="display: flex; gap: 10px; margin: 15px 0;">
-            <button
-              class="event-action-button edit-event-button"
-              onclick="editEvent(${event.id})">
-              Edit Event
-            </button>
+    <div style="display: flex; gap: 10px; margin: 15px 0;">
+      <button
+        class="event-action-button edit-event-button"
+        onclick="editEvent(${event.id})">
+        Edit Event
+      </button>
 
-            <button
-              class="event-action-button delete-event-button"
-              onclick="deleteEvent(${event.id})">
-              Delete Event
-            </button>
-        </div>
+      <button
+        class="event-action-button delete-event-button"
+        onclick="deleteEvent(${event.id})">
+        Delete Event
+      </button>
+    </div>
+  
+    <div class="detail-row">
+      <strong>Mode</strong>
+      <span>${event.type}</span>
+    </div>
 
+    <div class="detail-row">
+      <strong>Duration</strong>
+      <span>${formatDate(event.start)} ~ ${formatDate(event.end)}</span>
+    </div>
 
-        <div class="detail-row">
-            <strong>Mode</strong>
-            <span>${event.type}</span>
-        </div>
+    <div class="detail-row">
+      <strong>Participation</strong>
+      <span>${event.members}</span>
+    </div>
 
-        <div class="detail-row">
-            <strong>Duration</strong>
-            <span>${formatDate(event.start)} ~ ${formatDate(event.end)}</span>
-        </div>
+    <div class="detail-block">
+      <strong>Description</strong>
+      <p>${event.description || "No description available."}</p>
+    </div>
 
-        <div class="detail-row">
-            <strong>Participation</strong>
-            <span>${event.members}</span>
-        </div>
+    <div class="detail-block">
+      <strong>Objectives</strong>
 
-        <div class="detail-block">
-            <strong>Description</strong>
-            <p>${event.description || "No description available."}</p>
-        </div>
-        
-        <div class="detail-block">
-            <strong>Objectives</strong>
-            
-            <div style="margin-top: 10px;">
-              ${objectiveHTML}
-            </div>
-        </div>
-
-        <div class="detail-block">
-            <strong>Phases</strong>
-
-            <div style="margin-top: 10px;">
-              ${phaseHTML}
-            </div>
-        </div>
-
-        <div class="detail-block">
-            <strong>Targets</strong>
-
-            <div style="margin-top: 10px;">
-              ${targetHTML}
-            </div>
-        </div>
-
-        <div class="detail-block">
-            <strong>Teams</strong>
-
-            <div style="margin-top: 10px;">
-              ${teamHTML}
-            </div>
-        </div>
-
-        <div class="detail-block">
-            <strong>Results</strong>
-
-            <div style="margin-top: 10px;">
-              ${resultHTML}
-            </div>
-        </div>
-
-
-        <div class="detail-block">
-            <strong>Rewards</strong>
-
-            <div style="margin-top: 10px;">
-              ${rewardHTML}
-            </div>
-        </div>
-
-
-        <div class="detail-block">
-            <strong>Guild Duel Crests</strong>
-
-            <div style="margin-top: 10px;">
-              ${crestHTML}
-            </div>
-        </div>
-    `;
+      <div style="margin-top: 10px;">
+        ${objectiveHTML}
+      </div>
+    </div>
+  `;
+  
 }
 
 document.getElementById("previous-month").addEventListener("click", () => {
@@ -682,6 +520,9 @@ function editEvent(eventId) {
 
   document.getElementById("edit-event-name").value =
     event.name;
+  
+  document.getElementById("edit-event-description").value =
+    event.description || "";  
 
   document.getElementById("edit-event-type").value =
     event.type;
@@ -751,6 +592,7 @@ document
 
     const eventData = {
       name: document.getElementById("edit-event-name").value,
+      description: document.getElementById("edit-event-description").value,
       type: document.getElementById("edit-event-type").value,
       status: document.getElementById("edit-event-status").value,
       start: document.getElementById("edit-event-start").value,
@@ -814,6 +656,25 @@ document
     }
   });
 
+function getDefaultDescription(eventType) {
+  if (eventType === "Guild Duel") {
+    return "Guild Duel is a competitive guild event where members contribute toward shared objectives and earn Crests for their performance.";
+  }
+
+  if (eventType === "Clashfronts") {
+    return "Clashfronts is a guild-versus-guild event where members work together to compete against opposing guilds across multiple matchups.";
+  }
+
+  if (eventType === "Battle Drills") {
+    return "Battle Drills is a cooperative guild event where members work together to defeat enemies and complete progression goals.";
+  }
+
+  return "";
+}
+
+
+
+
 function openCreateEvent() {
   editingEventId = null;
 
@@ -833,7 +694,25 @@ function openCreateEvent() {
   document
     .getElementById("edit-event-modal")
     .classList.add("open");
+  
+  const defaultType = "Guild Duel";
+
+  document.getElementById("edit-event-type").value = defaultType;
+
+  document.getElementById("edit-event-description").value =
+    getDefaultDescription(defaultType);
 }
+
+document
+  .getElementById("edit-event-type")
+  .addEventListener("change", function () {
+
+    if (editingEventId === null) {
+      document.getElementById("edit-event-description").value =
+        getDefaultDescription(this.value);
+    }
+  });
+
 
 loadEvents();
 loadObjectives();
