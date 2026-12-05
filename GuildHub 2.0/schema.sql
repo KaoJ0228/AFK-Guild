@@ -6,6 +6,7 @@ CREATE TABLE Users (
     display_name TEXT NOT NULL,
     server_name TEXT,
     timezone TEXT,
+    password_hash TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

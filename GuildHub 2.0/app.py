@@ -1,14 +1,139 @@
+import os
+import shutil
 import sqlite3
-from flask import Flask, render_template, jsonify, request
+
+from functools import wraps
+from flask import Flask, render_template, jsonify, request, session, redirect, url_for
+from werkzeug.security import check_password_hash
+
 
 app = Flask(__name__)
 
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "guildhub-development-secret"
+)
+
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+LOCAL_DATABASE = os.path.join(BASE_DIR, "guildhub.db")
+
+VOLUME_PATH = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
+
+if VOLUME_PATH:
+    DATABASE_PATH = os.path.join(VOLUME_PATH, "guildhub.db")
+
+    if not os.path.exists(DATABASE_PATH):
+        shutil.copy2(LOCAL_DATABASE, DATABASE_PATH)
+else:
+    DATABASE_PATH = LOCAL_DATABASE
+
 
 def get_db():
-    connection = sqlite3.connect("guildhub.db")
+    connection = sqlite3.connect(DATABASE_PATH)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
+
+def login_required(route_function):
+    @wraps(route_function)
+    def wrapped_route(*args, **kwargs):
+        if "user_id" not in session:
+            if request.path.startswith("/api/"):
+                return jsonify({
+                    "error": "Authentication required"
+                }), 401
+
+            return redirect(url_for("login"))
+
+        return route_function(*args, **kwargs)
+
+    return wrapped_route
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        connection = get_db()
+
+        user = connection.execute("""
+            SELECT
+                Users.user_id,
+                Users.username,
+                Users.display_name,
+                Users.password_hash,
+                GuildRoles.role_name,
+                GuildMembers.membership_status
+            FROM Users
+
+            JOIN GuildMembers
+                ON Users.user_id = GuildMembers.user_id
+
+            JOIN GuildRoles
+                ON GuildMembers.role_id = GuildRoles.role_id
+
+            WHERE Users.username = ?
+              AND GuildMembers.guild_id = 1
+        """, (username,)).fetchone()
+
+        connection.close()
+
+        if (
+            user
+            and user["password_hash"]
+            and check_password_hash(
+                user["password_hash"],
+                password
+            )
+        ):
+            if user["membership_status"] != "active":
+                error = "This account is not active."
+            else:
+                session.clear()
+
+                session["user_id"] = user["user_id"]
+                session["username"] = user["username"]
+                session["display_name"] = user["display_name"]
+                session["role"] = user["role_name"]
+
+                return redirect(url_for("home"))
+        else:
+            error = "Invalid username or password."
+
+    return render_template(
+        "Login.html",
+        error=error
+    )
+
+@app.before_request
+def require_login():
+    allowed_endpoints = {
+        "login",
+        "static"
+    }
+
+    if request.endpoint in allowed_endpoints:
+        return
+
+    if "user_id" not in session:
+        if request.path.startswith("/api/"):
+            return jsonify({
+                "error": "Authentication required"
+            }), 401
+
+        return redirect(url_for("login"))
+
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 @app.route("/")
