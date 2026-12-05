@@ -50,6 +50,22 @@ def login_required(route_function):
 
     return wrapped_route
 
+def edit_required(route_function):
+    @wraps(route_function)
+    def wrapped_route(*args, **kwargs):
+        if "user_id" not in session:
+            return jsonify({
+                "error": "Authentication required"
+            }), 401
+
+        if session.get("role") not in ["leader", "officer"]:
+            return jsonify({
+                "error": "You do not have permission to make changes."
+            }), 403
+
+        return route_function(*args, **kwargs)
+
+    return wrapped_route
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -210,6 +226,7 @@ def get_events():
     return jsonify(events)
 
 @app.route("/api/events", methods=["POST"])
+@edit_required
 def create_event():
     data = request.get_json()
 
@@ -630,6 +647,7 @@ def get_members():
     return jsonify(members)
 
 @app.route("/api/members", methods=["POST"])
+@edit_required
 def create_member():
     data = request.get_json()
 
@@ -709,6 +727,7 @@ def create_member():
         connection.close()
 
 @app.route("/api/members/<int:member_id>", methods=["PUT"])
+@edit_required
 def update_member(member_id):
     data = request.get_json()
 
@@ -794,6 +813,7 @@ def update_member(member_id):
         connection.close()
 
 @app.route("/api/members/<int:member_id>", methods=["DELETE"])
+@edit_required
 def delete_member(member_id):
     connection = get_db()
 
@@ -1029,6 +1049,7 @@ def get_battle_drills(event_id):
     return jsonify(drills)
 
 @app.route("/api/events/<int:event_id>", methods=["PUT"])
+@edit_required
 def update_event(event_id):
     data = request.get_json()
 
@@ -1082,6 +1103,7 @@ def update_event(event_id):
     })
 
 @app.route("/api/events/<int:event_id>", methods=["DELETE"])
+@edit_required
 def delete_event(event_id):
     connection = get_db()
 
@@ -1117,6 +1139,7 @@ def delete_event(event_id):
         }), 409
 
 @app.route("/api/objectives", methods=["POST"])
+@edit_required
 def create_objective():
     data = request.get_json()
 
@@ -1151,6 +1174,7 @@ def create_objective():
     }), 201
 
 @app.route("/api/objectives/<int:objective_id>", methods=["PUT"])
+@edit_required
 def update_objective(objective_id):
     data = request.get_json()
 
@@ -1182,6 +1206,7 @@ def update_objective(objective_id):
     })
 
 @app.route("/api/objectives/<int:objective_id>", methods=["DELETE"])
+@edit_required
 def delete_objective(objective_id):
     connection = get_db()
 
