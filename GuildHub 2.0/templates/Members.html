@@ -16,7 +16,6 @@
             <a href="/events" class="nav-button">Events</a>
             <a href="/objectives" class="nav-button">Objectives</a>
             <a href="/members" class="nav-button active">Members</a>
-            <a href="#" class="nav-button">Settings</a>
         </nav>
     </header>
 
@@ -38,6 +37,21 @@
             </div>
 
         <div id="members-grid" class="members-grid"></div>
+        </section>
+
+        <section class="points-chart-container">
+            <h2 id="chart-title" class="section-title">
+            Total Active Points Over Time
+            </h2>
+
+            <p class="section-subtitle">
+            Total guild points by week.
+            </p>
+
+            <canvas id="points-chart"></canvas>
+            <div id="chart-legend" class="chart-legend"></div>
+            <div id="point-summary" class="point-summary"></div>
+            <div id="event-selector" class="event-selector"></div>
         </section>
     </main>
 
